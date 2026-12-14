@@ -1,11 +1,14 @@
+
 package br.edu.ifpe.reservas.app;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
 import br.edu.ifpe.reservas.modelo.*;
 import br.edu.ifpe.reservas.servico.*;
 import br.edu.ifpe.reservas.excecao.*;
+import br.edu.ifpe.reservas.persistencia.ArquivoCSV;
 
 public class App {
 
@@ -13,6 +16,21 @@ public class App {
 
         Scanner scanner = new Scanner(System.in);
         GerenciadorReservas gerenciador = new GerenciadorReservas();
+
+        // Carrega os locais salvos anteriormente.
+        try {
+            for (LocalDeEvento local : ArquivoCSV.carregarLocais()) {
+                gerenciador.cadastrarLocal(local);
+            }
+
+            System.out.println("Locais carregados com sucesso!");
+
+            ArquivoCSV.carregarReservas(gerenciador);
+            System.out.println("Reservas carregadas com sucesso!");
+
+        } catch (IOException | IllegalArgumentException e) {
+            System.out.println("Erro ao carregar dados: " + e.getMessage());
+        }
 
         boolean executando = true;
 
@@ -69,6 +87,17 @@ public class App {
                     break;
 
                 case "0":
+                    try {
+                        ArquivoCSV.salvarLocais(gerenciador.listarLocais());
+                        ArquivoCSV.salvarReservas(gerenciador.listarReservas());
+                        System.out.println("Locais e reservas salvos com sucesso!");
+
+                    } catch (IOException e) {
+                        System.out.println(
+                            "Erro ao salvar dados: " + e.getMessage()
+                        );
+                    }
+
                     executando = false;
                     System.out.println("Sistema encerrado.");
                     break;
@@ -138,7 +167,6 @@ public class App {
             System.out.println("Local cadastrado com sucesso!");
 
         } catch (IllegalArgumentException e) {
-
             System.out.println("Erro: " + e.getMessage());
         }
     }
@@ -206,7 +234,6 @@ public class App {
         String data = scanner.nextLine();
 
         int inicio = lerHorario(scanner, "Horário de início (HH:mm): ");
-
         int fim = lerHorario(scanner, "Horário de término (HH:mm): ");
 
         System.out.print("Finalidade: ");
@@ -226,13 +253,22 @@ public class App {
 
             gerenciador.reservar(reserva);
 
+            // Salva os dados imediatamente após uma reserva bem-sucedida.
+            ArquivoCSV.salvarLocais(gerenciador.listarLocais());
+            ArquivoCSV.salvarReservas(gerenciador.listarReservas());
+
             System.out.println("Reserva realizada com sucesso!");
+            System.out.println("Dados salvos nos arquivos CSV.");
 
         } catch (ConflitoDeHorarioException |
                  RegraDeReservaException |
                  IllegalArgumentException e) {
 
             System.out.println("Erro: " + e.getMessage());
+
+        } catch (IOException e) {
+            System.out.println("Reserva realizada, mas houve erro ao salvar: "
+                    + e.getMessage());
         }
     }
 
@@ -252,7 +288,6 @@ public class App {
             System.out.println("Reserva cancelada com sucesso!");
 
         } catch (RegraDeReservaException e) {
-
             System.out.println("Erro: " + e.getMessage());
         }
     }
@@ -307,7 +342,6 @@ public class App {
             }
 
         } catch (IllegalArgumentException e) {
-
             System.out.println("Erro: " + e.getMessage());
         }
     }
@@ -362,7 +396,6 @@ public class App {
                 return horas * 60 + minutos;
 
             } catch (NumberFormatException e) {
-
                 System.out.println("Horário inválido.");
             }
         }

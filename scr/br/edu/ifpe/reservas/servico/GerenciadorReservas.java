@@ -107,6 +107,11 @@ public class GerenciadorReservas {
         reservas.add(reserva);
     }
 
+    // Retorna uma cópia da lista de reservas cadastradas.
+    public ArrayList<Reserva> listarReservas() {
+        return new ArrayList<>(reservas);
+    }
+
     // Cancela uma reserva utilizando seu número de identificação.
     public void cancelarReserva(int numero)
             throws RegraDeReservaException {

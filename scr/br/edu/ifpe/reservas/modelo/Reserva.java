@@ -1,8 +1,17 @@
 package br.edu.ifpe.reservas.modelo;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
+
 // Representa uma reserva de um local de evento
 public class Reserva implements Exportavel {
 
+    // Define o formato de data e exige uma data válida no calendário
+    private static final DateTimeFormatter FORMATO_DATA =
+            DateTimeFormatter.ofPattern("dd/MM/uuuu")
+                    .withResolverStyle(ResolverStyle.STRICT);
+                    
     // Atributos privados da reserva
     private final int numero;
     private final LocalDeEvento local;
@@ -16,6 +25,14 @@ public class Reserva implements Exportavel {
     public Reserva(int numero, LocalDeEvento local, String solicitante,
                    String data, int inicioMinutos, int fimMinutos,
                    String finalidade) {
+        this(numero, local, solicitante, data, inicioMinutos,
+                fimMinutos, finalidade, true);
+    }
+
+    // Construtor interno que permite restaurar reservas antigas do arquivo.
+    private Reserva(int numero, LocalDeEvento local, String solicitante,
+                    String data, int inicioMinutos, int fimMinutos,
+                    String finalidade, boolean validarDataFutura) {
 
         if (numero <= 0) {
             throw new IllegalArgumentException("Número de reserva inválido.");
@@ -29,9 +46,29 @@ public class Reserva implements Exportavel {
             throw new IllegalArgumentException("Solicitante inválido.");
         }
 
-        if (data == null || data.isBlank()) {
-            throw new IllegalArgumentException("Data inválida.");
-        }
+    if (data == null || data.isBlank()) {
+    throw new IllegalArgumentException("Data inválida.");
+    }
+
+try {
+    // Converte o texto para uma data válida
+    LocalDate dataConvertida = LocalDate.parse(data, FORMATO_DATA);
+
+    // Obtém a data atual
+    LocalDate hoje = LocalDate.now();
+
+    // Impede reservas em datas passadas
+    if (validarDataFutura && dataConvertida.isBefore(hoje)) {
+        throw new IllegalArgumentException(
+                "Não é possível realizar reservas em datas passadas."
+        );
+    }
+
+} catch (java.time.format.DateTimeParseException e) {
+    throw new IllegalArgumentException(
+            "Data inválida. Utilize o formato DD/MM/AAAA e informe uma data existente."
+    );
+}
 
         if (finalidade == null || finalidade.isBlank()) {
             throw new IllegalArgumentException("Finalidade inválida.");
@@ -55,6 +92,14 @@ public class Reserva implements Exportavel {
         this.inicioMinutos = inicioMinutos;
         this.fimMinutos = fimMinutos;
         this.finalidade = finalidade;
+    }
+
+    // Reconstrói uma reserva salva, mesmo que sua data já tenha passado.
+    public static Reserva restaurar(int numero, LocalDeEvento local,
+            String solicitante, String data, int inicioMinutos,
+            int fimMinutos, String finalidade) {
+        return new Reserva(numero, local, solicitante, data,
+                inicioMinutos, fimMinutos, finalidade, false);
     }
 
     // Retorna a identificação da reserva
