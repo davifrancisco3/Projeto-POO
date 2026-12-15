@@ -88,6 +88,6 @@ Objetivo acadêmico
 O objetivo do projeto é aplicar, na prática, os conceitos de Programação Orientada a Objetos utilizando Java, desenvolvendo um sistema organizado, funcional e capaz de gerenciar reservas de diferentes tipos de locais.
 
 ---
-
+Autores: Davi Francisco de Lima Soares e Daniel Francisco da Silva Filho.
 Disciplina: Programação Orientada a Objetos
 Instituição: Instituto Federal de Pernambuco (IFPE)
